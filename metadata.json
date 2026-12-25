@@ -1,0 +1,6 @@
+{
+  "name": "WANTIVA.IN - AI-Powered News & Creator Platform",
+  "description": "Independent English-only international digital news portal (en.wantiva.in) delivering Global, World, India, AI & Tech, and Business journalism.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

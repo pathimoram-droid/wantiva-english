@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WANTIVA NEWS – Global, India, AI &amp; Tech and Business News</title>
+    <meta
+      name="description"
+      content="WANTIVA NEWS (en.wantiva.in) delivers independent English journalism covering Global affairs, India, AI &amp; Technology, and Business markets."
+    />
+    <meta name="keywords" content="WANTIVA NEWS, en.wantiva.in, Global News, World News, India News, AI News, Technology News, Business News, International Journalism" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://en.wantiva.in/" />
+
+    <!-- OpenGraph Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WANTIVA NEWS – Global, India, AI &amp; Tech and Business News" />
+    <meta
+      property="og:description"
+      content="Independent international English journalism covering World affairs, India, AI &amp; Technology, and global Business markets."
+    />
+    <meta property="og:site_name" content="WANTIVA NEWS" />
+    <meta property="og:url" content="https://en.wantiva.in/" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="WANTIVA NEWS – Global, India, AI &amp; Tech and Business News" />
+    <meta
+      name="twitter:description"
+      content="Independent international English journalism covering World affairs, India, AI &amp; Technology, and global Business markets."
+    />
+
+    <!-- Schema.org Structured Data (NewsMediaOrganization) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "NewsMediaOrganization",
+        "name": "WANTIVA NEWS",
+        "alternateName": "WANTIVA.IN",
+        "url": "https://en.wantiva.in",
+        "inLanguage": "en",
+        "description": "Independent English-language digital news portal covering Global, World, India, AI & Technology, and Business news.",
+        "publishingPrinciples": "https://en.wantiva.in/#editorial-policy",
+        "sameAs": []
+      }
+    </script>
+
+    <!-- Editorial Typography: Playfair Display + Plus Jakarta Sans + IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Prevent theme flash on load -->
+    <script>
+      (function () {
+        try {
+          var theme = localStorage.getItem('wantiva_theme');
+          if (theme === 'dark') {
+            document.documentElement.classList.add('dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-white dark:bg-[#0B0F14] text-neutral-900 dark:text-neutral-100 antialiased selection:bg-red-700 selection:text-white transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
