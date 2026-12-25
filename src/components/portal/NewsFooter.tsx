@@ -12,10 +12,9 @@ const DESK_LINKS: NavTabId[] = ['Home', 'India', 'World', 'AI & Tech', 'Business
 
 const POLICY_LINKS: Array<{ id: StaticPageId; label: string }> = [
   { id: 'about', label: 'About Us' },
-  { id: 'editorial-policy', label: 'Editorial Policy' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'contact', label: 'Contact Us' },
   { id: 'privacy', label: 'Privacy Policy' },
-  { id: 'terms', label: 'Terms of Use' },
+  { id: 'terms', label: 'Terms of Use & Editorial Policy' },
 ];
 
 export const NewsFooter: React.FC<NewsFooterProps> = ({
@@ -45,8 +44,8 @@ export const NewsFooter: React.FC<NewsFooterProps> = ({
               </div>
             </button>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Independent English-language journalism covering global affairs, India, artificial
-              intelligence, technology, and international business markets.
+              Independent English-language digital news portal covering India, World, AI &amp; Tech,
+              and Business—operated from Hyderabad, India.
             </p>
           </div>
 
@@ -75,7 +74,7 @@ export const NewsFooter: React.FC<NewsFooterProps> = ({
             <h3 className="text-xs font-bold uppercase tracking-widest text-neutral-900 dark:text-neutral-100">
               About &amp; Policies
             </h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+            <ul className="mt-4 space-y-2.5 text-sm">
               {POLICY_LINKS.map((item) => (
                 <li key={item.id}>
                   <button
@@ -96,7 +95,9 @@ export const NewsFooter: React.FC<NewsFooterProps> = ({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>© {new Date().getFullYear()} WANTIVA NEWS. All rights reserved.</span>
             <span aria-hidden="true">·</span>
-            <span>English International Edition (en.wantiva.in)</span>
+            <span>Hyderabad, Telangana, India</span>
+            <span aria-hidden="true">·</span>
+            <span>en.wantiva.in</span>
           </div>
 
           <button

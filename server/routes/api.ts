@@ -1047,4 +1047,76 @@ router.delete('/studio/creations/:id', async (req: Request, res: Response) => {
   }
 });
 
+// =========================================================================
+// EDITORIAL CONTACT INQUIRY ENDPOINT (en.wantiva.in)
+// =========================================================================
+interface ContactInquiry {
+  id: string;
+  name: string;
+  email: string;
+  subject: string;
+  message: string;
+  submittedAt: string;
+}
+
+const contactInquiries: ContactInquiry[] = [];
+
+router.post('/contact', (req: Request, res: Response) => {
+  try {
+    const rawName = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    const rawEmail = typeof req.body?.email === 'string' ? req.body.email.trim() : '';
+    const rawSubject = typeof req.body?.subject === 'string' ? req.body.subject.trim() : 'General Inquiry';
+    const rawMessage = typeof req.body?.message === 'string' ? req.body.message.trim() : '';
+
+    if (!rawName || rawName.length < 2 || rawName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter your full name (2 to 100 characters).'
+      });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!rawEmail || rawEmail.length > 150 || !emailRegex.test(rawEmail)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter a valid email address.'
+      });
+    }
+
+    if (!rawMessage || rawMessage.length < 10 || rawMessage.length > 3000) {
+      return res.status(400).json({
+        success: false,
+        error: 'Please enter a message between 10 and 3000 characters.'
+      });
+    }
+
+    const inquiry: ContactInquiry = {
+      id: `inq-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: rawName,
+      email: rawEmail,
+      subject: rawSubject.slice(0, 120),
+      message: rawMessage,
+      submittedAt: new Date().toISOString()
+    };
+
+    contactInquiries.unshift(inquiry);
+    if (contactInquiries.length > 200) {
+      contactInquiries.pop();
+    }
+
+    return res.status(201).json({
+      success: true,
+      referenceId: inquiry.id,
+      submittedAt: inquiry.submittedAt,
+      message: 'Your message has been received by the WANTIVA NEWS editorial desk.'
+    });
+  } catch (error: any) {
+    console.error('Error in POST /api/contact:', error);
+    return res.status(500).json({
+      success: false,
+      error: 'Unable to submit your message right now. Please email pathimoram@gmail.com directly.'
+    });
+  }
+});
+
 export default router;

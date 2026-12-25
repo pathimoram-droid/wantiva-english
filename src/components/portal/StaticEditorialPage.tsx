@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Mail, MapPin } from 'lucide-react';
 import { StaticPageId } from '../../types/news';
 
 interface StaticEditorialPageProps {
@@ -8,15 +8,22 @@ interface StaticEditorialPageProps {
   onNavigatePage: (page: StaticPageId) => void;
 }
 
+const CONTACT_EMAIL = 'pathimoram@gmail.com';
+
 const PAGE_TITLES: Record<StaticPageId, string> = {
   about: 'About Us',
-  'editorial-policy': 'Editorial Policy',
-  contact: 'Contact',
+  contact: 'Contact Us',
   privacy: 'Privacy Policy',
-  terms: 'Terms of Use',
+  terms: 'Terms of Use & Editorial Policy',
+  'editorial-policy': 'Terms of Use & Editorial Policy',
 };
 
-const PAGE_LIST: StaticPageId[] = ['about', 'editorial-policy', 'contact', 'privacy', 'terms'];
+const SIDEBAR_ITEMS: Array<{ id: StaticPageId; label: string }> = [
+  { id: 'about', label: 'About Us' },
+  { id: 'contact', label: 'Contact Us' },
+  { id: 'privacy', label: 'Privacy Policy' },
+  { id: 'terms', label: 'Terms of Use & Editorial Policy' },
+];
 
 export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
   pageId,
@@ -25,19 +32,63 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [topic, setTopic] = useState('Editorial Tip / Correction');
+  const [topic, setTopic] = useState('Editorial Inquiry / Tip');
   const [message, setMessage] = useState('');
-  const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
 
-  const handleContactSubmit = (e: React.FormEvent) => {
+  const activeNavId: StaticPageId = pageId === 'editorial-policy' ? 'terms' : pageId;
+
+  const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !email.includes('@') || !message.trim()) {
-      setFormError('Please enter your name, a valid email address, and your message.');
+    const trimmedName = name.trim();
+    const trimmedEmail = email.trim();
+    const trimmedMessage = message.trim();
+
+    if (trimmedName.length < 2) {
+      setFormError('Please enter your full name.');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      setFormError('Please enter a valid email address.');
+      return;
+    }
+    if (trimmedMessage.length < 10) {
+      setFormError('Please enter a message of at least 10 characters.');
+      return;
+    }
+
     setFormError('');
-    setSubmitted(true);
+    setIsSubmitting(true);
+
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: trimmedName,
+          email: trimmedEmail,
+          subject: topic,
+          message: trimmedMessage,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setFormError(
+          data.error ||
+            `Unable to send right now. Please email ${CONTACT_EMAIL} directly.`
+        );
+        return;
+      }
+      setSubmittedRef(data.referenceId || 'received');
+    } catch {
+      setFormError(
+        `Network error submitting the form. Please email ${CONTACT_EMAIL} directly.`
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -65,24 +116,24 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
             Information
           </h2>
           <nav className="mt-3 flex md:flex-col gap-1 overflow-x-auto no-scrollbar">
-            {PAGE_LIST.map((id) => {
-              const active = id === pageId;
+            {SIDEBAR_ITEMS.map((item) => {
+              const active = item.id === activeNavId;
               return (
                 <button
-                  key={id}
+                  key={item.id}
                   type="button"
                   onClick={() => {
-                    setSubmitted(false);
+                    setSubmittedRef(null);
                     setFormError('');
-                    onNavigatePage(id);
+                    onNavigatePage(item.id);
                   }}
-                  className={`px-3 py-2 text-left text-sm rounded-sm whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`px-3 py-2 text-left text-sm rounded-sm whitespace-nowrap md:whitespace-normal transition-colors cursor-pointer ${
                     active
                       ? 'font-semibold text-red-700 dark:text-red-500 bg-neutral-100 dark:bg-[#131922]'
                       : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white'
                   }`}
                 >
-                  {PAGE_TITLES[id]}
+                  {item.label}
                 </button>
               );
             })}
@@ -91,7 +142,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
 
         {/* Main Content */}
         <div className="md:col-span-9 max-w-2xl">
-          <h1 className="font-editorial text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950 dark:text-white">
+          <h1 className="font-editorial text-3xl sm:text-4xl font-bold tracking-tight text-neutral-950 dark:text-white headline-balance">
             {PAGE_TITLES[pageId]}
           </h1>
           <p className="mt-2 text-xs font-mono-meta text-neutral-500 dark:text-neutral-400">
@@ -99,192 +150,134 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
           </p>
 
           <div className="mt-8 space-y-6 text-[15px] leading-[1.8] text-neutral-700 dark:text-neutral-300">
-            {pageId === 'about' && (
+            {activeNavId === 'about' && (
               <>
                 <p>
                   <strong className="text-neutral-950 dark:text-white">WANTIVA NEWS</strong>{' '}
-                  (en.wantiva.in) is an independent, English-language digital news publication
-                  focused on clear, authoritative coverage of World affairs, India, AI &amp;
-                  Technology, and global Business markets.
+                  (en.wantiva.in) is an independent English digital news portal covering India,
+                  World, AI &amp; Tech, and Business, operated from{' '}
+                  <strong className="text-neutral-950 dark:text-white">Hyderabad, India</strong>.
                 </p>
                 <p>
-                  Built for international and English-speaking readers who value precision over
-                  noise, our editorial desks synthesize verified primary reporting, public policy
-                  documents, market disclosures, and attributed international news wires into
-                  concise, readable briefings.
+                  Built for international and English-speaking readers who value clarity, factual
+                  accuracy, and restraint over sensationalism, our editorial team monitors verified
+                  international news wires, public policy documents, and market disclosures to
+                  deliver concise, readable journalism.
                 </p>
+
                 <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Our Core Desks
+                  What We Cover
                 </h2>
                 <ul className="space-y-2 list-disc pl-5">
                   <li>
-                    <strong>India:</strong> National policy, infrastructure, trade agreements, and
-                    economic developments shaping the world’s largest democracy.
+                    <strong>India:</strong> National policy, governance, infrastructure, trade,
+                    and economic developments across India.
                   </li>
                   <li>
                     <strong>World:</strong> Geopolitics, multilateral diplomacy, energy security,
-                    and cross-border developments.
+                    and global affairs.
                   </li>
                   <li>
                     <strong>AI &amp; Tech:</strong> Artificial intelligence research, cloud and
-                    compute infrastructure, semiconductors, and technology governance.
+                    compute infrastructure, semiconductors, and technology policy.
                   </li>
                   <li>
-                    <strong>Business:</strong> Central bank policy, global equities, trade lanes,
-                    fintech, and corporate earnings.
+                    <strong>Business:</strong> Central bank decisions, global equities, trade
+                    corridors, corporate earnings, and macroeconomics.
                   </li>
                 </ul>
-              </>
-            )}
 
-            {pageId === 'editorial-policy' && (
-              <>
-                <p>
-                  Trust is the foundation of journalism. Every report published on WANTIVA NEWS
-                  follows clear standards of accuracy, attribution, impartiality, and prompt
-                  correction.
-                </p>
                 <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Accuracy &amp; Source Attribution
+                  Operations &amp; Editorial Contact
                 </h2>
                 <p>
-                  We attribute statements, data points, and breaking dispatches clearly to named
-                  institutions, public filings, or reputable news wire sources. Rumors, unverified
-                  claims, and sensationalist clickbait are excluded from our main feed.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Independence &amp; Advertising Separation
-                </h2>
-                <p>
-                  Editorial coverage is strictly independent from commercial relationships and
-                  programmatic advertising. Display advertisements served through partners such as
-                  Google AdSense never influence story selection, headlines, or editorial analysis.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Corrections &amp; Updates
-                </h2>
-                <p>
-                  When factual errors are identified, we correct them promptly and transparently.
-                  Readers who spot an inaccuracy may submit a correction request via our Contact
+                  WANTIVA NEWS is independently edited and managed from Hyderabad, Telangana,
+                  India. For editorial inquiries, feedback, or corrections, reach us at{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-red-700 dark:text-red-500 underline"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>{' '}
+                  or visit our{' '}
+                  <button
+                    type="button"
+                    onClick={() => onNavigatePage('contact')}
+                    className="text-red-700 dark:text-red-500 underline cursor-pointer"
+                  >
+                    Contact Us
+                  </button>{' '}
                   page.
                 </p>
               </>
             )}
 
-            {pageId === 'privacy' && (
+            {activeNavId === 'contact' && (
               <>
                 <p>
-                  This Privacy Policy explains how WANTIVA NEWS (en.wantiva.in) collects, uses,
-                  and safeguards information when you visit our website.
+                  For editorial inquiries, news tips, factual corrections, advertising requests,
+                  or general feedback regarding WANTIVA NEWS (en.wantiva.in), please reach out
+                  using the details or message form below.
                 </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Information We Collect
-                </h2>
-                <p>
-                  We collect only minimal technical data required to deliver fast, reliable news
-                  pages—such as browser preferences (including your light or dark editorial theme,
-                  stored locally on your device) and standard anonymized server access logs.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Cookies &amp; Third-Party Advertising (Google AdSense)
-                </h2>
-                <p>
-                  Third-party vendors, including Google, may use cookies to serve ads based on a
-                  user’s prior visits to this website or other websites. Google’s use of
-                  advertising cookies enables it and its partners to serve ads to users based on
-                  their visit to en.wantiva.in and other sites on the internet.
-                </p>
-                <p>
-                  Users may opt out of personalized advertising by visiting{' '}
-                  <a
-                    href="https://www.google.com/settings/ads"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-red-700 dark:text-red-500 underline"
-                  >
-                    Google Ads Settings
-                  </a>{' '}
-                  or consulting industry opt-out tools.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  External Links
-                </h2>
-                <p>
-                  Articles may link to original attributed news publishers or primary public
-                  documents. We are not responsible for the privacy practices of external websites.
-                </p>
-              </>
-            )}
 
-            {pageId === 'terms' && (
-              <>
-                <p>
-                  By accessing or reading WANTIVA NEWS (en.wantiva.in), you agree to abide by
-                  these Terms of Use and all applicable laws and regulations.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Use of Content
-                </h2>
-                <p>
-                  Articles, headlines, summaries, and site design elements published on WANTIVA
-                  NEWS are provided for personal, non-commercial informational reading. You may
-                  share links and brief excerpts with clear attribution to en.wantiva.in.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  No Financial or Legal Advice
-                </h2>
-                <p>
-                  Business, market, and policy reports are published strictly for informational
-                  purposes and do not constitute investment, financial, or legal advice.
-                </p>
-                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Service Updates
-                </h2>
-                <p>
-                  We reserve the right to update content, refine features, or revise these Terms
-                  periodically. Continued use of en.wantiva.in signifies acceptance of updated
-                  terms.
-                </p>
-              </>
-            )}
-
-            {pageId === 'contact' && (
-              <>
-                <p>
-                  Reach the WANTIVA NEWS editorial desk for story tips, factual corrections,
-                  syndication inquiries, or advertising requests.
-                </p>
-                <div className="py-4 border-y border-neutral-200 dark:border-neutral-800 text-sm space-y-1">
-                  <p>
-                    <strong>Editorial Desk:</strong> editorial@wantiva.in
-                  </p>
-                  <p>
-                    <strong>Corrections &amp; Press:</strong> newsroom@wantiva.in
-                  </p>
-                  <p>
-                    <strong>Website:</strong> https://en.wantiva.in
-                  </p>
+                <div className="py-5 border-y border-neutral-200 dark:border-neutral-800 space-y-3 text-sm">
+                  <div className="flex items-start gap-3">
+                    <Mail className="h-4 w-4 mt-0.5 text-red-700 dark:text-red-500 shrink-0" />
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                        Editorial &amp; Inquiries
+                      </div>
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}`}
+                        className="font-semibold text-neutral-950 dark:text-white hover:text-red-700 dark:hover:text-red-400 transition-colors"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <MapPin className="h-4 w-4 mt-0.5 text-red-700 dark:text-red-500 shrink-0" />
+                    <div>
+                      <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                        Location
+                      </div>
+                      <div className="font-semibold text-neutral-950 dark:text-white">
+                        Hyderabad, Telangana, India
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
-                {submitted ? (
-                  <div className="p-5 rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 text-neutral-900 dark:text-neutral-100">
+                {submittedRef ? (
+                  <div className="p-5 rounded-md border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/30 text-neutral-900 dark:text-neutral-100 space-y-2">
                     <div className="flex items-center gap-2 font-semibold text-emerald-800 dark:text-emerald-400">
                       <CheckCircle2 className="h-5 w-5" />
-                      <span>Message noted for the newsroom</span>
+                      <span>Message received</span>
                     </div>
-                    <p className="mt-2 text-sm text-neutral-700 dark:text-neutral-300">
-                      Thank you, {name}. You can also email us directly at{' '}
-                      <strong>editorial@wantiva.in</strong> for urgent corrections.
+                    <p className="text-sm text-neutral-700 dark:text-neutral-300">
+                      Thank you, {name}. Your message has been logged for our editorial desk
+                      (Reference: <span className="font-mono-meta">{submittedRef}</span>).
+                    </p>
+                    <p className="text-xs text-neutral-600 dark:text-neutral-400">
+                      For urgent corrections or direct correspondence, you can also send this note
+                      via email to{' '}
+                      <a
+                        href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(topic)}&body=${encodeURIComponent(`${message}\n\n— ${name} (${email})`)}`}
+                        className="text-red-700 dark:text-red-500 underline"
+                      >
+                        {CONTACT_EMAIL}
+                      </a>
+                      .
                     </p>
                     <button
                       type="button"
                       onClick={() => {
-                        setSubmitted(false);
+                        setSubmittedRef(null);
                         setName('');
                         setEmail('');
                         setMessage('');
                       }}
-                      className="mt-4 text-xs font-semibold text-red-700 dark:text-red-500 hover:underline cursor-pointer"
+                      className="pt-1 text-xs font-semibold text-red-700 dark:text-red-500 hover:underline cursor-pointer"
                     >
                       Send another message
                     </button>
@@ -292,10 +285,14 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 ) : (
                   <form onSubmit={handleContactSubmit} className="space-y-4 pt-2" noValidate>
                     {formError && (
-                      <p className="text-xs font-medium text-red-700 dark:text-red-400">
+                      <p
+                        role="alert"
+                        className="text-xs font-medium text-red-700 dark:text-red-400"
+                      >
                         {formError}
                       </p>
                     )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label
@@ -310,6 +307,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder="Your name"
+                          required
                           className="w-full h-10 px-3 text-sm rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#131922] text-neutral-900 dark:text-neutral-100 focus:border-red-700 dark:focus:border-red-500 focus:outline-none"
                         />
                       </div>
@@ -326,6 +324,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="you@example.com"
+                          required
                           className="w-full h-10 px-3 text-sm rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#131922] text-neutral-900 dark:text-neutral-100 focus:border-red-700 dark:focus:border-red-500 focus:outline-none"
                         />
                       </div>
@@ -344,8 +343,8 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                         onChange={(e) => setTopic(e.target.value)}
                         className="w-full h-10 px-3 text-sm rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#131922] text-neutral-900 dark:text-neutral-100 focus:border-red-700 dark:focus:border-red-500 focus:outline-none"
                       >
-                        <option>Editorial Tip / Correction</option>
-                        <option>General Feedback</option>
+                        <option>Editorial Inquiry / Tip</option>
+                        <option>Correction Request</option>
                         <option>Advertising &amp; Partnerships</option>
                         <option>Privacy / Legal Inquiry</option>
                       </select>
@@ -363,19 +362,168 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                         rows={5}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Write your note for our editorial desk..."
+                        placeholder="Write your message for the WANTIVA NEWS desk..."
+                        required
                         className="w-full p-3 text-sm rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#131922] text-neutral-900 dark:text-neutral-100 focus:border-red-700 dark:focus:border-red-500 focus:outline-none resize-y"
                       />
                     </div>
 
                     <button
                       type="submit"
-                      className="px-5 py-2.5 text-sm font-semibold rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 hover:opacity-90 transition-opacity cursor-pointer"
+                      disabled={isSubmitting}
+                      className="px-5 py-2.5 text-sm font-semibold rounded-md bg-neutral-950 dark:bg-white text-white dark:text-neutral-950 hover:opacity-90 disabled:opacity-60 transition-opacity cursor-pointer"
                     >
-                      Submit message
+                      {isSubmitting ? 'Sending...' : 'Send message'}
                     </button>
                   </form>
                 )}
+              </>
+            )}
+
+            {activeNavId === 'privacy' && (
+              <>
+                <p>
+                  This Privacy Policy describes how WANTIVA NEWS (en.wantiva.in), operated from
+                  Hyderabad, Telangana, India, collects, uses, and protects information when you
+                  access our website.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Information We Collect
+                </h2>
+                <p>
+                  We collect only limited information necessary to operate the site reliably:
+                  local display preferences (such as your chosen Light or Dark editorial theme),
+                  standard anonymized server logs (browser type, referring page, and timestamps),
+                  and contact details you voluntarily submit through our Contact Us form.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Cookies &amp; Analytics
+                </h2>
+                <p>
+                  Cookies are small text files stored on your browser to remember preferences,
+                  understand aggregate readership patterns, and support site performance. We may
+                  use privacy-respecting analytics tools to measure page visits, section
+                  engagement, and technical errors in aggregate form. You may manage or disable
+                  cookies at any time through your browser settings.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Third-Party Advertising Partners (Google AdSense)
+                </h2>
+                <p>
+                  Third-party vendors, including Google, use cookies to serve ads based on your
+                  prior visits to en.wantiva.in or other websites. Google’s use of advertising
+                  cookies enables it and its partners to display relevant advertisements based on
+                  your browsing history across sites.
+                </p>
+                <p>
+                  You can opt out of personalized advertising by visiting{' '}
+                  <a
+                    href="https://www.google.com/settings/ads"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-red-700 dark:text-red-500 underline"
+                  >
+                    Google Ads Settings
+                  </a>{' '}
+                  or by visiting{' '}
+                  <a
+                    href="https://www.aboutads.info/choices/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-red-700 dark:text-red-500 underline"
+                  >
+                    www.aboutads.info
+                  </a>{' '}
+                  to manage third-party advertising cookies.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  User Privacy Rights
+                </h2>
+                <p>
+                  Depending on your jurisdiction, you may have the right to request access to,
+                  correction of, or deletion of personal information you have submitted to us, or
+                  to object to certain processing activities. To exercise your privacy rights,
+                  email{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-red-700 dark:text-red-500 underline"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                  .
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  External Links
+                </h2>
+                <p>
+                  Our articles may link to original attributed news publishers or public source
+                  documents. WANTIVA NEWS is not responsible for the privacy practices or content
+                  of external websites.
+                </p>
+              </>
+            )}
+
+            {activeNavId === 'terms' && (
+              <>
+                <p>
+                  By accessing or reading WANTIVA NEWS (en.wantiva.in), you agree to these Terms
+                  of Use and acknowledge our Editorial Policy outlined below.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Editorial Standards
+                </h2>
+                <p>
+                  Our newsroom prioritizes clarity, fairness, independence, and restraint. We
+                  cover India, World, AI &amp; Tech, and Business news without clickbait,
+                  sensationalism, or undisclosed commercial influence. Advertising served through
+                  third-party networks such as Google AdSense is strictly separated from
+                  editorial judgment and story selection.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Fact-Checking &amp; Corrections Commitment
+                </h2>
+                <p>
+                  Reports published on WANTIVA NEWS are attributed to credible primary sources,
+                  official releases, public filings, or established news wires. We verify
+                  timestamps and source attribution before publication. If a factual error is
+                  identified after publication, we review and correct it promptly—readers may
+                  flag inaccuracies via{' '}
+                  <a
+                    href={`mailto:${CONTACT_EMAIL}`}
+                    className="text-red-700 dark:text-red-500 underline"
+                  >
+                    {CONTACT_EMAIL}
+                  </a>
+                  .
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Content Usage Terms
+                </h2>
+                <p>
+                  All headlines, editorial summaries, layouts, and original reporting on
+                  en.wantiva.in are provided for personal, non-commercial informational reading.
+                  You may share links and brief excerpts with clear attribution to WANTIVA NEWS
+                  (en.wantiva.in). Automated scraping, bulk republication, or commercial
+                  redistribution without written permission is prohibited.
+                </p>
+
+                <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
+                  Informational Disclaimer &amp; Governing Updates
+                </h2>
+                <p>
+                  Business, economic, policy, and technology articles are published solely for
+                  general information and do not constitute financial, investment, or legal
+                  advice. We may update these Terms of Use &amp; Editorial Policy periodically;
+                  continued use of en.wantiva.in indicates acceptance of the revised terms.
+                </p>
               </>
             )}
           </div>

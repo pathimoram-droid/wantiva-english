@@ -73,10 +73,10 @@ export default function App() {
     } else if (activeStaticPage) {
       const labelMap: Record<StaticPageId, string> = {
         about: 'About Us',
-        'editorial-policy': 'Editorial Policy',
-        contact: 'Contact',
+        contact: 'Contact Us',
         privacy: 'Privacy Policy',
-        terms: 'Terms of Use',
+        terms: 'Terms of Use & Editorial Policy',
+        'editorial-policy': 'Terms of Use & Editorial Policy',
       };
       document.title = `${labelMap[activeStaticPage]} | WANTIVA NEWS`;
     } else if (activeTab !== 'Home') {
