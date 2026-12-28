@@ -69,7 +69,7 @@ export default function App() {
   // Dynamic page <title> for SEO & clarity
   useEffect(() => {
     if (activeArticle) {
-      document.title = `${activeArticle.title} | WANTIVA NEWS`;
+      document.title = `${activeArticle.title} | The Wantiva`;
     } else if (activeStaticPage) {
       const labelMap: Record<StaticPageId, string> = {
         about: 'About Us',
@@ -78,11 +78,11 @@ export default function App() {
         terms: 'Terms of Use & Editorial Policy',
         'editorial-policy': 'Terms of Use & Editorial Policy',
       };
-      document.title = `${labelMap[activeStaticPage]} | WANTIVA NEWS`;
+      document.title = `${labelMap[activeStaticPage]} | The Wantiva`;
     } else if (activeTab !== 'Home') {
-      document.title = `${activeTab} News | WANTIVA NEWS`;
+      document.title = `${activeTab} News | The Wantiva`;
     } else {
-      document.title = 'WANTIVA NEWS – Global, India, AI & Tech and Business News';
+      document.title = 'The Wantiva – Global, India, AI & Tech and Business News';
     }
   }, [activeArticle, activeStaticPage, activeTab]);
 

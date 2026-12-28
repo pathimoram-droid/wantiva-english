@@ -37,7 +37,7 @@ export const NewsFooter: React.FC<NewsFooterProps> = ({
               className="text-left cursor-pointer"
             >
               <div className="font-editorial text-2xl font-bold tracking-tight text-neutral-950 dark:text-white">
-                WANTIVA<span className="text-red-700 dark:text-red-500">.IN</span>
+                The <span className="text-red-700 dark:text-red-500">Wantiva</span>
               </div>
               <div className="mt-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
                 Global &amp; India News · en.wantiva.in
@@ -93,7 +93,7 @@ export const NewsFooter: React.FC<NewsFooterProps> = ({
         {/* Bottom Copyright Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-neutral-500 dark:text-neutral-400">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span>© {new Date().getFullYear()} WANTIVA NEWS. All rights reserved.</span>
+            <span>© {new Date().getFullYear()} The Wantiva. All rights reserved.</span>
             <span aria-hidden="true">·</span>
             <span>Hyderabad, Telangana, India</span>
             <span aria-hidden="true">·</span>

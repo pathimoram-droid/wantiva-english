@@ -133,7 +133,7 @@ export const NewsHeader: React.FC<NewsHeaderProps> = ({
               className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 rounded-sm cursor-pointer group shrink-0"
             >
               <div className="font-editorial text-2xl sm:text-[26px] font-bold tracking-tight leading-none text-neutral-950 dark:text-white whitespace-nowrap">
-                WANTIVA<span className="text-red-700 dark:text-red-500">.IN</span>
+                The <span className="text-red-700 dark:text-red-500">Wantiva</span>
               </div>
               <div className="mt-1 text-[11px] font-medium tracking-wide text-neutral-500 dark:text-neutral-400 leading-none whitespace-nowrap">
                 Global &amp; India News

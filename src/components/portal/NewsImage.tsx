@@ -57,7 +57,7 @@ export const NewsImage: React.FC<NewsImageProps> = ({
       ) : (
         <div className="flex h-full w-full flex-col items-center justify-center bg-neutral-200 dark:bg-neutral-800 px-6 text-center">
           <span className="font-editorial text-lg font-semibold tracking-tight text-neutral-600 dark:text-neutral-300">
-            WANTIVA.IN
+            The Wantiva
           </span>
           <span className="mt-1 text-xs font-medium text-neutral-500 dark:text-neutral-400">
             {category || 'Editorial Desk'}

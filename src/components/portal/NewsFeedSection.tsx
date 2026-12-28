@@ -196,7 +196,7 @@ export const NewsFeedSection: React.FC<NewsFeedSectionProps> = ({
 
                 <div className="mt-4 flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
                   <span className="font-medium text-neutral-700 dark:text-neutral-300 truncate max-w-[180px]">
-                    {article.sourceName || article.author?.name || 'WANTIVA Desk'}
+                    {article.sourceName || article.author?.name || 'The Wantiva Desk'}
                   </span>
                   <span className="shrink-0">{article.readTimeMinutes} min read</span>
                 </div>

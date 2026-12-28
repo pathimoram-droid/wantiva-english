@@ -67,7 +67,7 @@ export const ArticleReaderView: React.FC<ArticleReaderViewProps> = ({
   };
 
   const shareByEmail = () => {
-    window.location.href = `mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(`${article.summary}\n\nRead on WANTIVA NEWS: ${shareUrl}`)}`;
+    window.location.href = `mailto:?subject=${encodeURIComponent(article.title)}&body=${encodeURIComponent(`${article.summary}\n\nRead on The Wantiva: ${shareUrl}`)}`;
   };
 
   const paragraphs = article.content && article.content.length > 0 ? article.content : [article.summary];
@@ -136,7 +136,7 @@ export const ArticleReaderView: React.FC<ArticleReaderViewProps> = ({
         <div className="mt-7 pt-5 border-t border-neutral-200 dark:border-neutral-800 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
-              {article.author?.name || article.sourceName || 'WANTIVA Newsroom'}
+              {article.author?.name || article.sourceName || 'The Wantiva Newsroom'}
               {article.author?.bureau ? (
                 <span className="font-normal text-neutral-500 dark:text-neutral-400">
                   {' '}

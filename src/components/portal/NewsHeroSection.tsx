@@ -64,7 +64,7 @@ export const NewsHeroSection: React.FC<NewsHeroSectionProps> = ({
 
             <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-neutral-500 dark:text-neutral-400">
               <span className="font-semibold text-neutral-800 dark:text-neutral-200">
-                {leadArticle.author?.name || leadArticle.sourceName || 'WANTIVA Desk'}
+                {leadArticle.author?.name || leadArticle.sourceName || 'The Wantiva Desk'}
               </span>
               {leadArticle.author?.bureau && (
                 <>
@@ -118,7 +118,7 @@ export const NewsHeroSection: React.FC<NewsHeroSectionProps> = ({
                     </h3>
                     <div className="mt-2 flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
                       <span className="truncate max-w-[140px]">
-                        {story.sourceName || story.author?.name || 'WANTIVA Desk'}
+                        {story.sourceName || story.author?.name || 'The Wantiva Desk'}
                       </span>
                       <span aria-hidden="true">·</span>
                       <span className="font-mono-meta shrink-0">

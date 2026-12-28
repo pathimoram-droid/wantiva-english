@@ -146,14 +146,14 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
             {PAGE_TITLES[pageId]}
           </h1>
           <p className="mt-2 text-xs font-mono-meta text-neutral-500 dark:text-neutral-400">
-            Last updated: December 2026 · WANTIVA NEWS (en.wantiva.in)
+            Last updated: December 2026 · The Wantiva (en.wantiva.in)
           </p>
 
           <div className="mt-8 space-y-6 text-[15px] leading-[1.8] text-neutral-700 dark:text-neutral-300">
             {activeNavId === 'about' && (
               <>
                 <p>
-                  <strong className="text-neutral-950 dark:text-white">WANTIVA NEWS</strong>{' '}
+                  <strong className="text-neutral-950 dark:text-white">The Wantiva</strong>{' '}
                   (en.wantiva.in) is an independent English digital news portal covering India,
                   World, AI &amp; Tech, and Business, operated from{' '}
                   <strong className="text-neutral-950 dark:text-white">Hyderabad, India</strong>.
@@ -191,7 +191,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                   Operations &amp; Editorial Contact
                 </h2>
                 <p>
-                  WANTIVA NEWS is independently edited and managed from Hyderabad, Telangana,
+                  The Wantiva is independently edited and managed from Hyderabad, Telangana,
                   India. For editorial inquiries, feedback, or corrections, reach us at{' '}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
@@ -216,7 +216,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
               <>
                 <p>
                   For editorial inquiries, news tips, factual corrections, advertising requests,
-                  or general feedback regarding WANTIVA NEWS (en.wantiva.in), please reach out
+                  or general feedback regarding The Wantiva (en.wantiva.in), please reach out
                   using the details or message form below.
                 </p>
 
@@ -362,7 +362,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                         rows={5}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
-                        placeholder="Write your message for the WANTIVA NEWS desk..."
+                        placeholder="Write your message for The Wantiva desk..."
                         required
                         className="w-full p-3 text-sm rounded-md border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-[#131922] text-neutral-900 dark:text-neutral-100 focus:border-red-700 dark:focus:border-red-500 focus:outline-none resize-y"
                       />
@@ -383,7 +383,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
             {activeNavId === 'privacy' && (
               <>
                 <p>
-                  This Privacy Policy describes how WANTIVA NEWS (en.wantiva.in), operated from
+                  This Privacy Policy describes how The Wantiva (en.wantiva.in), operated from
                   Hyderabad, Telangana, India, collects, uses, and protects information when you
                   access our website.
                 </p>
@@ -462,7 +462,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 </h2>
                 <p>
                   Our articles may link to original attributed news publishers or public source
-                  documents. WANTIVA NEWS is not responsible for the privacy practices or content
+                  documents. The Wantiva is not responsible for the privacy practices or content
                   of external websites.
                 </p>
               </>
@@ -471,7 +471,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
             {activeNavId === 'terms' && (
               <>
                 <p>
-                  By accessing or reading WANTIVA NEWS (en.wantiva.in), you agree to these Terms
+                  By accessing or reading The Wantiva (en.wantiva.in), you agree to these Terms
                   of Use and acknowledge our Editorial Policy outlined below.
                 </p>
 
@@ -490,7 +490,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                   Fact-Checking &amp; Corrections Commitment
                 </h2>
                 <p>
-                  Reports published on WANTIVA NEWS are attributed to credible primary sources,
+                  Reports published on The Wantiva are attributed to credible primary sources,
                   official releases, public filings, or established news wires. We verify
                   timestamps and source attribution before publication. If a factual error is
                   identified after publication, we review and correct it promptly—readers may
@@ -510,7 +510,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 <p>
                   All headlines, editorial summaries, layouts, and original reporting on
                   en.wantiva.in are provided for personal, non-commercial informational reading.
-                  You may share links and brief excerpts with clear attribution to WANTIVA NEWS
+                  You may share links and brief excerpts with clear attribution to The Wantiva
                   (en.wantiva.in). Automated scraping, bulk republication, or commercial
                   redistribution without written permission is prohibited.
                 </p>

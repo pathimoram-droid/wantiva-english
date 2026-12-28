@@ -516,7 +516,7 @@ export function mapGNewsArticleToUnified(
       factChecked: true,
       readingDifficulty: 'Easy'
     },
-    tags: [`#${fallbackCategory.replace(/\s+/g, '')}`, `#${sourceName.replace(/\s+/g, '')}`, '#WANTIVA', '#CurrentNews'],
+    tags: [`#${fallbackCategory.replace(/\s+/g, '')}`, `#${sourceName.replace(/\s+/g, '')}`, '#TheWantiva', '#CurrentNews'],
     readTimeMinutes: Math.max(1, Math.ceil(paragraphs.join(' ').split(/\s+/).length / 200)),
     isBreaking: index === 0,
     isTrending: index < 3,
@@ -658,7 +658,7 @@ async function fetchRealLiveCategoryNews(
           factChecked: true,
           readingDifficulty: 'Easy'
         },
-        tags: [`#${category.replace(/\s+/g, '')}`, `#${rawSource.replace(/\s+/g, '')}`, '#WANTIVA', '#LiveNews'],
+        tags: [`#${category.replace(/\s+/g, '')}`, `#${rawSource.replace(/\s+/g, '')}`, '#TheWantiva', '#LiveNews'],
         readTimeMinutes: 2,
         isBreaking: i === 0,
         isTrending: i < 3,
@@ -780,7 +780,7 @@ export async function fetchNewsFromGNews(options: FetchGNewsOptions = {}): Promi
     const apiRes = await fetch(targetUrl, {
       headers: {
         'Accept': 'application/json',
-        'User-Agent': 'WANTIVA-News-Engine/1.0'
+        'User-Agent': 'TheWantiva-News-Engine/1.0'
       }
     });
 

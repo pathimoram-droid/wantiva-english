@@ -28,7 +28,7 @@ router.get('/health', (req: Request, res: Response) => {
   res.json({
     status: 'ok',
     timestamp: new Date().toISOString(),
-    service: 'WANTIVA Server Engine',
+    service: 'The Wantiva Server Engine',
     geminiConfigured: isGeminiConfigured(),
     gnewsConfigured: isGNewsConfigured()
   });
@@ -1108,7 +1108,7 @@ router.post('/contact', (req: Request, res: Response) => {
       success: true,
       referenceId: inquiry.id,
       submittedAt: inquiry.submittedAt,
-      message: 'Your message has been received by the WANTIVA NEWS editorial desk.'
+      message: 'Your message has been received by The Wantiva editorial desk.'
     });
   } catch (error: any) {
     console.error('Error in POST /api/contact:', error);
