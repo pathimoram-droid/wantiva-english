@@ -238,6 +238,60 @@ function resolveGNewsParams(categoryInput?: string, searchInput?: string) {
         assignedCategory: 'Andhra Pradesh'
       };
 
+    case 'news':
+    case 'general':
+    case 'breaking':
+    case 'breaking news':
+      return {
+        endpoint: 'top-headlines',
+        params: {
+          category: 'general',
+          lang: 'en',
+          max: '12'
+        },
+        assignedCategory: 'News'
+      };
+
+    case 'sport':
+    case 'sports':
+      return {
+        endpoint: 'top-headlines',
+        params: {
+          category: 'sports',
+          lang: 'en',
+          max: '12'
+        },
+        assignedCategory: 'Sport'
+      };
+
+    case 'culture':
+    case 'arts':
+    case 'entertainment':
+    case 'cinema':
+    case 'movies':
+      return {
+        endpoint: 'top-headlines',
+        params: {
+          category: 'entertainment',
+          lang: 'en',
+          max: '12'
+        },
+        assignedCategory: 'Culture'
+      };
+
+    case 'health':
+    case 'healthcare':
+    case 'medical':
+      return {
+        endpoint: 'top-headlines',
+        params: {
+          category: 'health',
+          lang: 'en',
+          max: '12'
+        },
+        assignedCategory: 'Health'
+      };
+
     case 'ai & tech':
     case 'ai and tech':
     case 'technology':
@@ -249,7 +303,7 @@ function resolveGNewsParams(categoryInput?: string, searchInput?: string) {
           lang: 'en',
           max: '12'
         },
-        assignedCategory: 'AI & Tech'
+        assignedCategory: 'Technology'
       };
 
     case 'ai':
@@ -552,6 +606,23 @@ async function fetchRealLiveCategoryNews(
         case 'andhra':
         case 'ap':
           query = 'Andhra Pradesh OR Amaravati OR Visakhapatnam news';
+          break;
+        case 'news':
+        case 'general':
+          query = 'breaking world international news headlines';
+          break;
+        case 'sport':
+        case 'sports':
+          query = 'international sport cricket football tennis athletics';
+          break;
+        case 'health':
+        case 'medical':
+          query = 'global health medical research clinical study medicine';
+          break;
+        case 'culture':
+        case 'arts':
+        case 'entertainment':
+          query = 'culture arts museum literature film architecture';
           break;
         case 'ai & tech':
         case 'ai and tech':

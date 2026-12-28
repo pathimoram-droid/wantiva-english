@@ -10,6 +10,9 @@ export type CategoryType =
   | 'AI'
   | 'Science'
   | 'Sports'
+  | 'Sport'
+  | 'News'
+  | 'Culture'
   | 'Entertainment'
   | 'Health'
   | 'Education'
@@ -17,7 +20,16 @@ export type CategoryType =
   | 'Lifestyle'
   | 'Viral/Trending';
 
-export type PortalCategory = 'All' | 'India' | 'World' | 'AI & Tech' | 'Business';
+export type PortalCategory =
+  | 'Home'
+  | 'News'
+  | 'Sport'
+  | 'Business'
+  | 'Technology'
+  | 'Health'
+  | 'Culture'
+  | 'World'
+  | 'India';
 
 export type StaticPageId = 'about' | 'editorial-policy' | 'contact' | 'privacy' | 'terms';
 
@@ -57,6 +69,9 @@ export interface NewsArticle {
   subCategory?: string;
   imageUrl: string;
   imageCaption?: string;
+  imageQuery?: string;
+  imagePrompt?: string;
+  isLive?: boolean;
   author: Author;
   publishedAt: string;
   publishedTimestamp?: number; // Unix timestamp in ms for indexing & sorting

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BreakingNewsItem, NewsArticle, PortalCategory, StaticPageId } from './types/news';
 import { getNewsFromApi } from './services/newsDataService';
 import {
@@ -6,10 +6,11 @@ import {
   INTERNATIONAL_BREAKING_ITEMS,
 } from './data/internationalNewsData';
 import {
+  DESK_CATEGORIES,
   formatRelativeTime,
   preparePortalArticles,
 } from './utils/editorialMedia';
-import { NavTabId, NewsHeader } from './components/portal/NewsHeader';
+import { NAV_TABS, NewsHeader } from './components/portal/NewsHeader';
 import { NewsHeroSection } from './components/portal/NewsHeroSection';
 import { NewsFeedSection } from './components/portal/NewsFeedSection';
 import { ArticleReaderView } from './components/portal/ArticleReaderView';
@@ -24,12 +25,20 @@ const STATIC_PAGE_IDS: StaticPageId[] = [
   'terms',
 ];
 
-function tabToCategory(tab: NavTabId): PortalCategory {
-  return tab === 'Home' ? 'All' : tab;
+function isNavTab(value: string): value is PortalCategory {
+  return (NAV_TABS as string[]).includes(value);
 }
 
-function categoryToTab(cat: PortalCategory): NavTabId {
-  return cat === 'All' ? 'Home' : cat;
+function mergeArticles(incoming: NewsArticle[], existing: NewsArticle[]): NewsArticle[] {
+  const map = new Map<string, NewsArticle>();
+  for (const item of [...incoming, ...existing]) {
+    if (!map.has(item.id)) {
+      map.set(item.id, item);
+    }
+  }
+  return Array.from(map.values()).sort(
+    (a, b) => (b.publishedTimestamp || 0) - (a.publishedTimestamp || 0)
+  );
 }
 
 export default function App() {
@@ -41,8 +50,7 @@ export default function App() {
     }
   });
 
-  const [activeTab, setActiveTab] = useState<NavTabId>('Home');
-  const [selectedCategory, setSelectedCategory] = useState<PortalCategory>('All');
+  const [activeTab, setActiveTab] = useState<PortalCategory>('Home');
   const [searchInput, setSearchInput] = useState<string>('');
   const [appliedSearch, setAppliedSearch] = useState<string>('');
   const [activeArticle, setActiveArticle] = useState<NewsArticle | null>(null);
@@ -80,15 +88,16 @@ export default function App() {
       };
       document.title = `${labelMap[activeStaticPage]} | The Wantiva`;
     } else if (activeTab !== 'Home') {
-      document.title = `${activeTab} News | The Wantiva`;
+      document.title = `${activeTab} | The Wantiva`;
     } else {
-      document.title = 'The Wantiva – Global, India, AI & Tech and Business News';
+      document.title =
+        'The Wantiva – News, Sport, Business, Technology, Health, Culture, World & India';
     }
   }, [activeArticle, activeStaticPage, activeTab]);
 
-  // Fetch live English news across the 4 international desks
+  // Fetch live English news across the 8 editorial desks
   const fetchPortalNews = useCallback(
-    async (category: PortalCategory = 'All', query: string = '', forceRefresh = false) => {
+    async (category: PortalCategory = 'Home', query: string = '', forceRefresh = false) => {
       setIsLoading(true);
       try {
         if (query.trim()) {
@@ -100,30 +109,16 @@ export default function App() {
           if (res.success && Array.isArray(res.articles) && res.articles.length > 0) {
             const prepared = preparePortalArticles(res.articles);
             if (prepared.length > 0) {
-              setArticles((prev) => {
-                const map = new Map<string, NewsArticle>();
-                for (const a of [...prepared, ...prev]) {
-                  if (!map.has(a.id)) map.set(a.id, a);
-                }
-                return Array.from(map.values()).sort(
-                  (a, b) => (b.publishedTimestamp || 0) - (a.publishedTimestamp || 0)
-                );
-              });
+              setArticles((prev) => mergeArticles(prepared, prev));
             }
           }
           return;
         }
 
-        if (category === 'All') {
-          const desks: Array<Exclude<PortalCategory, 'All'>> = [
-            'World',
-            'India',
-            'AI & Tech',
-            'Business',
-          ];
+        if (category === 'Home') {
           const responses = await Promise.allSettled(
-            desks.map((desk) =>
-              getNewsFromApi({ category: desk, limit: 6, forceRefresh })
+            DESK_CATEGORIES.map((desk) =>
+              getNewsFromApi({ category: desk, limit: 4, forceRefresh })
             )
           );
 
@@ -134,18 +129,16 @@ export default function App() {
               r.value.success &&
               Array.isArray(r.value.articles)
             ) {
-              const deskLabel = desks[idx];
+              const deskLabel = DESK_CATEGORIES[idx];
               for (const item of r.value.articles) {
-                liveItems.push({ ...item, category: deskLabel as any });
+                liveItems.push({ ...item, category: deskLabel as NewsArticle['category'] });
               }
             }
           });
 
           const preparedLive = preparePortalArticles(liveItems);
           if (preparedLive.length > 0) {
-            setArticles(preparedLive);
-          } else {
-            setArticles(INTERNATIONAL_ARTICLES);
+            setArticles((prev) => mergeArticles(preparedLive, prev));
           }
         } else {
           const res = await getNewsFromApi({
@@ -154,7 +147,10 @@ export default function App() {
             forceRefresh,
           });
           if (res.success && Array.isArray(res.articles) && res.articles.length > 0) {
-            const tagged = res.articles.map((a) => ({ ...a, category: category as any }));
+            const tagged = res.articles.map((a) => ({
+              ...a,
+              category: category as NewsArticle['category'],
+            }));
             const prepared = preparePortalArticles(tagged);
             if (prepared.length > 0) {
               setArticles((prev) => {
@@ -177,14 +173,14 @@ export default function App() {
 
   // Initial load & periodic silent refresh
   useEffect(() => {
-    fetchPortalNews('All', '', false);
+    fetchPortalNews('Home', '', false);
     const interval = setInterval(() => {
-      fetchPortalNews('All', '', false);
+      fetchPortalNews('Home', '', false);
     }, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [fetchPortalNews]);
 
-  const articlesRef = React.useRef<NewsArticle[]>(articles);
+  const articlesRef = useRef<NewsArticle[]>(articles);
   useEffect(() => {
     articlesRef.current = articles;
   }, [articles]);
@@ -197,14 +193,12 @@ export default function App() {
         setActiveArticle(null);
         setActiveStaticPage(null);
         setActiveTab('Home');
-        setSelectedCategory('All');
         return;
       }
       if (hash.startsWith('section/')) {
         const sec = decodeURIComponent(hash.slice('section/'.length));
-        if (sec === 'India' || sec === 'World' || sec === 'AI & Tech' || sec === 'Business') {
+        if (isNavTab(sec)) {
           setActiveTab(sec);
-          setSelectedCategory(sec);
           setActiveArticle(null);
           setActiveStaticPage(null);
           return;
@@ -230,7 +224,7 @@ export default function App() {
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
 
-  // Compute live breaking ticker from latest headlines (falling back cleanly)
+  // Compute live breaking ticker from latest headlines
   const breakingItems: BreakingNewsItem[] = useMemo(() => {
     if (articles.length >= 4) {
       return articles.slice(0, 5).map((art, i) => ({
@@ -239,17 +233,17 @@ export default function App() {
         category: art.category,
         timeAgo: formatRelativeTime(art.publishedTimestamp, art.publishedAt),
         linkId: art.id,
-        isUrgent: i === 0,
+        isUrgent: Boolean(art.isLive) || i === 0,
       }));
     }
     return INTERNATIONAL_BREAKING_ITEMS;
   }, [articles]);
 
-  // Filter stories for active category & search query, sorted Latest first
+  // Filter stories for active section & search query, sorted Latest first
   const filteredArticles = useMemo(() => {
     let list = [...articles];
-    if (selectedCategory !== 'All') {
-      list = list.filter((a) => a.category === selectedCategory);
+    if (activeTab !== 'Home') {
+      list = list.filter((a) => a.category === activeTab);
     }
     const q = appliedSearch.trim().toLowerCase();
     if (q) {
@@ -262,20 +256,22 @@ export default function App() {
       );
     }
     return list.sort((a, b) => (b.publishedTimestamp || 0) - (a.publishedTimestamp || 0));
-  }, [articles, selectedCategory, appliedSearch]);
+  }, [articles, activeTab, appliedSearch]);
 
-  // Hero shows on Home (or when browsing a section without an active search query)
-  const showHero = !activeArticle && !activeStaticPage && !appliedSearch && activeTab === 'Home';
-  const leadArticle = showHero ? articles[0] || null : null;
-  const topStories = showHero ? articles.slice(1, 4) : [];
-
+  // BBC-inspired 3-column hero shows on Home and section pages when not searching
+  const showHero =
+    !activeArticle && !activeStaticPage && !appliedSearch && filteredArticles.length > 0;
+  const leadArticle = showHero ? filteredArticles[0] || null : null;
+  const secondaryLead = showHero ? filteredArticles[1] || null : null;
+  const railStories = showHero ? filteredArticles.slice(2, 6) : [];
   const feedArticles = useMemo(() => {
-    if (showHero && selectedCategory === 'All') {
-      return filteredArticles.slice(4);
+    if (showHero) {
+      return filteredArticles.slice(6);
     }
     return filteredArticles;
-  }, [showHero, selectedCategory, filteredArticles]);
+  }, [showHero, filteredArticles]);
 
+  // Up to 6 diverse stories for the horizontal photo strip in ArticleReaderView
   const relatedArticles = useMemo(() => {
     if (!activeArticle) return [];
     const sameDesk = articles.filter(
@@ -284,30 +280,22 @@ export default function App() {
     const others = articles.filter(
       (a) => a.id !== activeArticle.id && a.category !== activeArticle.category
     );
-    return [...sameDesk, ...others].slice(0, 3);
+    return [...sameDesk, ...others].slice(0, 6);
   }, [activeArticle, articles]);
 
-  const handleSelectTab = (tab: NavTabId) => {
+  const handleSelectTab = (tab: PortalCategory) => {
     setActiveTab(tab);
-    const nextCat = tabToCategory(tab);
-    setSelectedCategory(nextCat);
     setActiveArticle(null);
     setActiveStaticPage(null);
     setAppliedSearch('');
     setSearchInput('');
-    window.history.pushState(null, '', tab === 'Home' ? '#' : `#section/${encodeURIComponent(tab)}`);
+    window.history.pushState(
+      null,
+      '',
+      tab === 'Home' ? '#' : `#section/${encodeURIComponent(tab)}`
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    fetchPortalNews(nextCat, '', false);
-  };
-
-  const handleSelectFilterCategory = (cat: PortalCategory) => {
-    setSelectedCategory(cat);
-    const tab = categoryToTab(cat);
-    setActiveTab(tab);
-    window.history.pushState(null, '', tab === 'Home' ? '#' : `#section/${encodeURIComponent(tab)}`);
-    if (cat !== 'All') {
-      fetchPortalNews(cat, appliedSearch, false);
-    }
+    fetchPortalNews(tab, '', false);
   };
 
   const handleOpenArticle = (article: NewsArticle) => {
@@ -320,7 +308,11 @@ export default function App() {
   const handleBackToHeadlines = () => {
     setActiveArticle(null);
     setActiveStaticPage(null);
-    window.history.pushState(null, '', '#');
+    window.history.pushState(
+      null,
+      '',
+      activeTab === 'Home' ? '#' : `#section/${encodeURIComponent(activeTab)}`
+    );
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -336,7 +328,7 @@ export default function App() {
     setActiveArticle(null);
     setActiveStaticPage(null);
     if (query) {
-      fetchPortalNews('All', query, false);
+      fetchPortalNews('Home', query, false);
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -355,9 +347,12 @@ export default function App() {
 
   const feedTitle = appliedSearch
     ? 'Search Results'
-    : selectedCategory === 'All'
-      ? 'Latest News'
-      : `${selectedCategory} News`;
+    : activeTab === 'Home'
+      ? 'More News'
+      : `More in ${activeTab}`;
+
+  const showFeedSection =
+    Boolean(appliedSearch) || isLoading || feedArticles.length > 0 || !showHero;
 
   return (
     <div className="min-h-screen flex flex-col bg-white dark:bg-[#0B0F14] text-neutral-900 dark:text-neutral-100 transition-colors">
@@ -385,11 +380,7 @@ export default function App() {
             onBack={handleBackToHeadlines}
             onSelectArticle={handleOpenArticle}
             onSelectCategory={(cat) => {
-              const normalized =
-                cat === 'India' || cat === 'World' || cat === 'AI & Tech' || cat === 'Business'
-                  ? cat
-                  : 'Home';
-              handleSelectTab(normalized as NavTabId);
+              handleSelectTab(isNavTab(String(cat)) ? (cat as PortalCategory) : 'Home');
             }}
           />
         ) : activeStaticPage ? (
@@ -403,23 +394,26 @@ export default function App() {
             {showHero && (
               <NewsHeroSection
                 leadArticle={leadArticle}
-                topStories={topStories}
+                secondaryLead={secondaryLead}
+                railStories={railStories}
                 onSelectArticle={handleOpenArticle}
+                sectionLabel={activeTab}
               />
             )}
 
-            <NewsFeedSection
-              title={feedTitle}
-              articles={feedArticles}
-              selectedCategory={selectedCategory}
-              onSelectCategory={handleSelectFilterCategory}
-              sortOrder="latest"
-              onSelectArticle={handleOpenArticle}
-              isLoading={isLoading}
-              searchQuery={appliedSearch}
-              onClearSearch={handleClearSearch}
-              onRefresh={() => fetchPortalNews(selectedCategory, appliedSearch, true)}
-            />
+            {showFeedSection && (
+              <NewsFeedSection
+                title={feedTitle}
+                articles={feedArticles}
+                onSelectArticle={handleOpenArticle}
+                isLoading={isLoading}
+                searchQuery={appliedSearch}
+                onClearSearch={handleClearSearch}
+                onRefresh={() => fetchPortalNews(activeTab, appliedSearch, true)}
+                onResetHome={() => handleSelectTab('Home')}
+                activeCategory={activeTab}
+              />
+            )}
           </>
         )}
       </main>

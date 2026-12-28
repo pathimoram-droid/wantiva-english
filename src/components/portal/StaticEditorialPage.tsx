@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, CheckCircle2, Mail, MapPin } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { StaticPageId } from '../../types/news';
 
 interface StaticEditorialPageProps {
@@ -154,9 +154,9 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
               <>
                 <p>
                   <strong className="text-neutral-950 dark:text-white">The Wantiva</strong>{' '}
-                  (en.wantiva.in) is an independent English digital news portal covering India,
-                  World, AI &amp; Tech, and Business, operated from{' '}
-                  <strong className="text-neutral-950 dark:text-white">Hyderabad, India</strong>.
+                  (en.wantiva.in) is an independent English digital news portal delivering timely,
+                  balanced reporting across News, Sport, Business, Technology, Health, Culture,
+                  World, and India.
                 </p>
                 <p>
                   Built for international and English-speaking readers who value clarity, factual
@@ -170,29 +170,32 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 </h2>
                 <ul className="space-y-2 list-disc pl-5">
                   <li>
+                    <strong>News &amp; World:</strong> Breaking developments, geopolitics,
+                    multilateral diplomacy, energy security, and global affairs.
+                  </li>
+                  <li>
                     <strong>India:</strong> National policy, governance, infrastructure, trade,
                     and economic developments across India.
-                  </li>
-                  <li>
-                    <strong>World:</strong> Geopolitics, multilateral diplomacy, energy security,
-                    and global affairs.
-                  </li>
-                  <li>
-                    <strong>AI &amp; Tech:</strong> Artificial intelligence research, cloud and
-                    compute infrastructure, semiconductors, and technology policy.
                   </li>
                   <li>
                     <strong>Business:</strong> Central bank decisions, global equities, trade
                     corridors, corporate earnings, and macroeconomics.
                   </li>
+                  <li>
+                    <strong>Technology:</strong> Artificial intelligence research, cloud and
+                    compute infrastructure, semiconductors, and technology policy.
+                  </li>
+                  <li>
+                    <strong>Sport, Health &amp; Culture:</strong> Major international tournaments,
+                    public health and medical research, arts, museums, and global culture.
+                  </li>
                 </ul>
 
                 <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
-                  Operations &amp; Editorial Contact
+                  Editorial Contact
                 </h2>
                 <p>
-                  The Wantiva is independently edited and managed from Hyderabad, Telangana,
-                  India. For editorial inquiries, feedback, or corrections, reach us at{' '}
+                  For editorial inquiries, feedback, or corrections, reach us at{' '}
                   <a
                     href={`mailto:${CONTACT_EMAIL}`}
                     className="text-red-700 dark:text-red-500 underline"
@@ -225,7 +228,7 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                     <Mail className="h-4 w-4 mt-0.5 text-red-700 dark:text-red-500 shrink-0" />
                     <div>
                       <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                        Editorial &amp; Inquiries
+                        Contact Email
                       </div>
                       <a
                         href={`mailto:${CONTACT_EMAIL}`}
@@ -233,17 +236,6 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                       >
                         {CONTACT_EMAIL}
                       </a>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-3">
-                    <MapPin className="h-4 w-4 mt-0.5 text-red-700 dark:text-red-500 shrink-0" />
-                    <div>
-                      <div className="text-xs font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                        Location
-                      </div>
-                      <div className="font-semibold text-neutral-950 dark:text-white">
-                        Hyderabad, Telangana, India
-                      </div>
                     </div>
                   </div>
                 </div>
@@ -383,9 +375,8 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
             {activeNavId === 'privacy' && (
               <>
                 <p>
-                  This Privacy Policy describes how The Wantiva (en.wantiva.in), operated from
-                  Hyderabad, Telangana, India, collects, uses, and protects information when you
-                  access our website.
+                  This Privacy Policy describes how The Wantiva (en.wantiva.in) collects, uses, and
+                  protects information when you access our website.
                 </p>
 
                 <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
@@ -480,10 +471,10 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 </h2>
                 <p>
                   Our newsroom prioritizes clarity, fairness, independence, and restraint. We
-                  cover India, World, AI &amp; Tech, and Business news without clickbait,
-                  sensationalism, or undisclosed commercial influence. Advertising served through
-                  third-party networks such as Google AdSense is strictly separated from
-                  editorial judgment and story selection.
+                  cover News, Sport, Business, Technology, Health, Culture, World, and India
+                  without clickbait, sensationalism, or undisclosed commercial influence.
+                  Advertising served through third-party networks such as Google AdSense is
+                  strictly separated from editorial judgment and story selection.
                 </p>
 
                 <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">
