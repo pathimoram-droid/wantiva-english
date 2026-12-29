@@ -10,6 +10,7 @@ import {
   normalizeToPortalCategory,
   preparePortalArticles,
 } from './utils/editorialMedia';
+import { applyArticleSeo, applyPageSeo } from './utils/seo';
 import { NAV_TABS, NewsHeader } from './components/portal/NewsHeader';
 import { NewsHeroSection } from './components/portal/NewsHeroSection';
 import { NewsFeedSection } from './components/portal/NewsFeedSection';
@@ -27,6 +28,34 @@ const STATIC_PAGE_IDS: StaticPageId[] = [
 
 function isNavTab(value: string): value is PortalCategory {
   return (NAV_TABS as string[]).includes(value);
+}
+
+function findNavTabIgnoreCase(slug: string): PortalCategory | null {
+  const lower = slug.toLowerCase();
+  const match = NAV_TABS.find((tab) => tab.toLowerCase() === lower);
+  return match || null;
+}
+
+function getCategoryPath(tab: PortalCategory): string {
+  return tab === 'Home' ? '/' : `/${tab.toLowerCase()}`;
+}
+
+function getArticlePath(id: string): string {
+  return `/article/${encodeURIComponent(id)}`;
+}
+
+function parseArticleIdFromLocation(): string | null {
+  const pathname = window.location.pathname;
+  if (pathname.startsWith('/article/')) {
+    const raw = pathname.slice('/article/'.length).replace(/\/+$/, '');
+    if (raw) return decodeURIComponent(raw);
+  }
+  const hash = window.location.hash.replace(/^#/, '');
+  if (hash.startsWith('article/')) {
+    const raw = hash.slice('article/'.length);
+    if (raw) return decodeURIComponent(raw);
+  }
+  return null;
 }
 
 function parseIdOrderValue(id: string): number {
@@ -76,10 +105,10 @@ export default function App() {
     }
   }, [isDark]);
 
-  // Dynamic page <title> for SEO & clarity
+  // Dynamic SEO meta tags, OpenGraph cards, canonical URL & NewsArticle JSON-LD schema
   useEffect(() => {
     if (activeArticle) {
-      document.title = `${activeArticle.title} | The Wantiva`;
+      applyArticleSeo(activeArticle);
     } else if (activeStaticPage) {
       const labelMap: Record<StaticPageId, string> = {
         about: 'About Us',
@@ -88,12 +117,20 @@ export default function App() {
         terms: 'Terms of Use & Editorial Policy',
         'editorial-policy': 'Terms of Use & Editorial Policy',
       };
-      document.title = `${labelMap[activeStaticPage]} | The Wantiva`;
+      const pagePath = `/${activeStaticPage}`;
+      applyPageSeo({
+        title: labelMap[activeStaticPage],
+        description: `${labelMap[activeStaticPage]} for The Wantiva (en.wantiva.in). Contact pathimoram@gmail.com for editorial inquiries.`,
+        path: pagePath,
+      });
     } else if (activeTab !== 'Home') {
-      document.title = `${activeTab} | The Wantiva`;
+      applyPageSeo({
+        title: `${activeTab} News`,
+        description: `Latest ${activeTab} news, analysis, and updates from The Wantiva (en.wantiva.in).`,
+        path: getCategoryPath(activeTab),
+      });
     } else {
-      document.title =
-        'The Wantiva – India, World, Business, Technology, Sports & Entertainment';
+      applyPageSeo({ path: '/' });
     }
   }, [activeArticle, activeStaticPage, activeTab]);
 
@@ -133,56 +170,78 @@ export default function App() {
     articlesRef.current = articles;
   }, [articles]);
 
-  // Sync URL hash for back/forward navigation & shareable article links
+  // Sync URL path (and legacy hashes) for back/forward navigation & shareable links
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromLocation = () => {
+      const pathname = window.location.pathname.replace(/\/+$/, '') || '/';
       const hash = window.location.hash.replace(/^#/, '');
-      if (!hash) {
-        setActiveArticle(null);
-        setActiveStaticPage(null);
-        setActiveTab('Home');
+
+      const articleId = parseArticleIdFromLocation();
+      if (articleId) {
+        const match = articlesRef.current.find((a) => a.id === articleId);
+        if (match) {
+          setActiveArticle(match);
+          setActiveStaticPage(null);
+        }
         return;
       }
-      if (hash.startsWith('section/')) {
-        const sec = decodeURIComponent(hash.slice('section/'.length));
-        if (isNavTab(sec)) {
-          setActiveTab(sec);
+
+      const pathSlug = pathname.slice(1);
+      if (pathSlug && STATIC_PAGE_IDS.includes(pathSlug as StaticPageId)) {
+        setActiveStaticPage(pathSlug as StaticPageId);
+        setActiveArticle(null);
+        return;
+      }
+      if (hash && STATIC_PAGE_IDS.includes(hash as StaticPageId)) {
+        setActiveStaticPage(hash as StaticPageId);
+        setActiveArticle(null);
+        return;
+      }
+
+      if (pathSlug) {
+        const matchedTab = findNavTabIgnoreCase(pathSlug);
+        if (matchedTab) {
+          setActiveTab(matchedTab);
           setActiveArticle(null);
           setActiveStaticPage(null);
           return;
         }
       }
-      if (STATIC_PAGE_IDS.includes(hash as StaticPageId)) {
-        setActiveStaticPage(hash as StaticPageId);
-        setActiveArticle(null);
-        return;
-      }
-      if (hash.startsWith('article/')) {
-        const id = decodeURIComponent(hash.slice('article/'.length));
-        const match = articlesRef.current.find((a) => a.id === id);
-        if (match) {
-          setActiveArticle(match);
+
+      if (hash.startsWith('section/')) {
+        const sec = decodeURIComponent(hash.slice('section/'.length));
+        const matchedTab = findNavTabIgnoreCase(sec);
+        if (matchedTab) {
+          setActiveTab(matchedTab);
+          setActiveArticle(null);
           setActiveStaticPage(null);
+          return;
         }
       }
+
+      setActiveArticle(null);
+      setActiveStaticPage(null);
+      setActiveTab('Home');
     };
 
-    syncFromHash();
-    window.addEventListener('hashchange', syncFromHash);
-    return () => window.removeEventListener('hashchange', syncFromHash);
+    syncFromLocation();
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
   }, []);
 
-  // Resolve deep-linked #article/<id> once live articles arrive
+  // Resolve deep-linked /article/:id (or legacy #article/:id) once live articles arrive
   useEffect(() => {
     if (articles.length === 0 || activeArticle) return;
-    const hash = window.location.hash.replace(/^#/, '');
-    if (hash.startsWith('article/')) {
-      const id = decodeURIComponent(hash.slice('article/'.length));
-      const match = articles.find((a) => a.id === id);
-      if (match) {
-        setActiveArticle(match);
-        setActiveStaticPage(null);
-      }
+    const articleId = parseArticleIdFromLocation();
+    if (!articleId) return;
+    const match = articles.find((a) => a.id === articleId);
+    if (match) {
+      setActiveArticle(match);
+      setActiveStaticPage(null);
     }
   }, [articles, activeArticle]);
 
@@ -252,36 +311,28 @@ export default function App() {
     setActiveStaticPage(null);
     setAppliedSearch('');
     setSearchInput('');
-    window.history.pushState(
-      null,
-      '',
-      tab === 'Home' ? '#' : `#section/${encodeURIComponent(tab)}`
-    );
+    window.history.pushState(null, '', getCategoryPath(tab));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenArticle = (article: NewsArticle) => {
     setActiveArticle(article);
     setActiveStaticPage(null);
-    window.history.pushState(null, '', `#article/${encodeURIComponent(article.id)}`);
+    window.history.pushState(null, '', getArticlePath(article.id));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleBackToHeadlines = () => {
     setActiveArticle(null);
     setActiveStaticPage(null);
-    window.history.pushState(
-      null,
-      '',
-      activeTab === 'Home' ? '#' : `#section/${encodeURIComponent(activeTab)}`
-    );
+    window.history.pushState(null, '', getCategoryPath(activeTab));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenStaticPage = (page: StaticPageId) => {
     setActiveStaticPage(page);
     setActiveArticle(null);
-    window.history.pushState(null, '', `#${page}`);
+    window.history.pushState(null, '', `/${page}`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 

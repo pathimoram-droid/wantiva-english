@@ -13,6 +13,7 @@ import {
   formatRelativeTime,
   formatUtcTimestamp,
 } from '../../utils/editorialMedia';
+import { getArticleShareUrl } from '../../utils/seo';
 import { NewsImage } from './NewsImage';
 
 interface ArticleReaderViewProps {
@@ -32,10 +33,7 @@ export const ArticleReaderView: React.FC<ArticleReaderViewProps> = ({
 }) => {
   const [copied, setCopied] = useState(false);
 
-  const shareUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}/#article/${encodeURIComponent(article.id)}`
-      : `https://en.wantiva.in/#article/${encodeURIComponent(article.id)}`;
+  const shareUrl = getArticleShareUrl(article.id);
 
   const handleCopyLink = async () => {
     try {

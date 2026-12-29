@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import path from 'path';
 import apiRouter from './server/routes/api';
+import { buildSitemapXml, fetchLiveSheetItems } from './server/services/liveSheetService';
 
 async function startServer() {
   const app = express();
@@ -9,6 +10,22 @@ async function startServer() {
 
   // JSON Body Parser for API routes
   app.use(express.json());
+
+  // Dynamic XML Sitemap (registered BEFORE Vite middleware & static serving)
+  app.get('/sitemap.xml', async (_req, res) => {
+    try {
+      const result = await fetchLiveSheetItems(false);
+      const xml = buildSitemapXml(result.items);
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      return res.status(200).send(xml);
+    } catch (error) {
+      console.error('Error generating dynamic /sitemap.xml:', error);
+      const fallbackXml = buildSitemapXml([]);
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      return res.status(200).send(fallbackXml);
+    }
+  });
 
   // Mount API routes FIRST
   app.use('/api', apiRouter);
@@ -24,7 +41,7 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
@@ -37,4 +54,3 @@ async function startServer() {
 startServer().catch((err) => {
   console.error('Failed to start server:', err);
 });
-
