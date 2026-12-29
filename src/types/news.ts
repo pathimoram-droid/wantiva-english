@@ -22,14 +22,12 @@ export type CategoryType =
 
 export type PortalCategory =
   | 'Home'
-  | 'News'
-  | 'Sport'
+  | 'India'
+  | 'World'
   | 'Business'
   | 'Technology'
-  | 'Health'
-  | 'Culture'
-  | 'World'
-  | 'India';
+  | 'Sports'
+  | 'Entertainment';
 
 export type StaticPageId = 'about' | 'editorial-policy' | 'contact' | 'privacy' | 'terms';
 

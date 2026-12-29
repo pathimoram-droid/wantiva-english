@@ -4,14 +4,12 @@ import { BreakingNewsItem, PortalCategory } from '../../types/news';
 
 export const NAV_TABS: PortalCategory[] = [
   'Home',
-  'News',
-  'Sport',
+  'India',
+  'World',
   'Business',
   'Technology',
-  'Health',
-  'Culture',
-  'World',
-  'India',
+  'Sports',
+  'Entertainment',
 ];
 
 interface NewsHeaderProps {

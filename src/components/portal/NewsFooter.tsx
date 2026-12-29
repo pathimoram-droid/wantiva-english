@@ -11,14 +11,12 @@ const CONTACT_EMAIL = 'pathimoram@gmail.com';
 
 const DESK_LINKS: PortalCategory[] = [
   'Home',
-  'News',
-  'Sport',
+  'India',
+  'World',
   'Business',
   'Technology',
-  'Health',
-  'Culture',
-  'World',
-  'India',
+  'Sports',
+  'Entertainment',
 ];
 
 const POLICY_LINKS: Array<{ id: StaticPageId; label: string }> = [
@@ -55,8 +53,8 @@ export const NewsFooter: React.FC<NewsFooterProps> = ({
               </div>
             </button>
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
-              Independent English digital news covering News, Sport, Business, Technology, Health,
-              Culture, World, and India.
+              Independent English digital news covering India, World, Business, Technology, Sports,
+              and Entertainment.
             </p>
             <div className="mt-4 flex items-center gap-2 text-sm">
               <Mail className="h-4 w-4 text-neutral-500 dark:text-neutral-400 shrink-0" />

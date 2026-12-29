@@ -155,8 +155,8 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 <p>
                   <strong className="text-neutral-950 dark:text-white">The Wantiva</strong>{' '}
                   (en.wantiva.in) is an independent English digital news portal delivering timely,
-                  balanced reporting across News, Sport, Business, Technology, Health, Culture,
-                  World, and India.
+                  balanced reporting across India, World, Business, Technology, Sports, and
+                  Entertainment.
                 </p>
                 <p>
                   Built for international and English-speaking readers who value clarity, factual
@@ -170,12 +170,12 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 </h2>
                 <ul className="space-y-2 list-disc pl-5">
                   <li>
-                    <strong>News &amp; World:</strong> Breaking developments, geopolitics,
-                    multilateral diplomacy, energy security, and global affairs.
-                  </li>
-                  <li>
                     <strong>India:</strong> National policy, governance, infrastructure, trade,
                     and economic developments across India.
+                  </li>
+                  <li>
+                    <strong>World:</strong> Breaking developments, geopolitics, multilateral
+                    diplomacy, energy security, and global affairs.
                   </li>
                   <li>
                     <strong>Business:</strong> Central bank decisions, global equities, trade
@@ -186,8 +186,8 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                     compute infrastructure, semiconductors, and technology policy.
                   </li>
                   <li>
-                    <strong>Sport, Health &amp; Culture:</strong> Major international tournaments,
-                    public health and medical research, arts, museums, and global culture.
+                    <strong>Sports &amp; Entertainment:</strong> Major international tournaments,
+                    sporting fixtures, arts, cinema, and global culture.
                   </li>
                 </ul>
 
@@ -471,10 +471,10 @@ export const StaticEditorialPage: React.FC<StaticEditorialPageProps> = ({
                 </h2>
                 <p>
                   Our newsroom prioritizes clarity, fairness, independence, and restraint. We
-                  cover News, Sport, Business, Technology, Health, Culture, World, and India
-                  without clickbait, sensationalism, or undisclosed commercial influence.
-                  Advertising served through third-party networks such as Google AdSense is
-                  strictly separated from editorial judgment and story selection.
+                  cover India, World, Business, Technology, Sports, and Entertainment without
+                  clickbait, sensationalism, or undisclosed commercial influence. Advertising
+                  served through third-party networks such as Google AdSense is strictly separated
+                  from editorial judgment and story selection.
                 </p>
 
                 <h2 className="pt-2 font-editorial text-2xl font-bold text-neutral-950 dark:text-white">

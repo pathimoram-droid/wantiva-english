@@ -28,25 +28,21 @@ export const EDITORIAL_IMAGES = {
 export type DeskCategory = Exclude<PortalCategory, 'Home'>;
 
 export const DESK_CATEGORIES: DeskCategory[] = [
-  'News',
-  'Sport',
+  'India',
+  'World',
   'Business',
   'Technology',
-  'Health',
-  'Culture',
-  'World',
-  'India',
+  'Sports',
+  'Entertainment',
 ];
 
 const CATEGORY_IMAGE_POOLS: Record<DeskCategory, string[]> = {
-  News: [newsBreakingBriefing, leadGlobalSummit, indiaNewDelhiPolicy],
-  Sport: [], // Sport uses real external image when available or clean custom editorial graphic
+  India: [indiaNewDelhiPolicy, indiaRailInfrastructure, globalShippingTradePort],
+  World: [leadGlobalSummit, worldRenewableEnergy, newsBreakingBriefing],
   Business: [globalFinancialDistrict, globalShippingTradePort, indiaRailInfrastructure],
   Technology: [aiComputeDatacenter, semiconductorCleanroomWafer, globalFinancialDistrict],
-  Health: [healthMedicalResearch],
-  Culture: [cultureMuseumExhibition],
-  World: [leadGlobalSummit, worldRenewableEnergy, globalShippingTradePort],
-  India: [indiaNewDelhiPolicy, indiaRailInfrastructure, globalShippingTradePort],
+  Sports: [], // Sports uses live imageUrl when available or clean custom editorial graphic
+  Entertainment: [cultureMuseumExhibition, newsBreakingBriefing],
 };
 
 function simpleHash(str: string): number {
@@ -78,10 +74,10 @@ export function appendCacheBust(url: string, cacheKey?: string | number): string
  * Normalizes any raw backend/API article category into one of the 8 editorial desks.
  */
 export function normalizeToPortalCategory(rawCategory?: string): DeskCategory {
-  if (!rawCategory) return 'News';
+  if (!rawCategory) return 'World';
   const c = rawCategory.toLowerCase().trim();
 
-  if (c === 'sport' || c === 'sports' || c === 'cricket' || c === 'football') return 'Sport';
+  if (c === 'sport' || c === 'sports' || c === 'cricket' || c === 'football') return 'Sports';
   if (c === 'business' || c === 'economy' || c === 'finance' || c === 'markets') return 'Business';
   if (
     c === 'technology' ||
@@ -94,15 +90,14 @@ export function normalizeToPortalCategory(rawCategory?: string): DeskCategory {
   ) {
     return 'Technology';
   }
-  if (c === 'health' || c === 'healthcare' || c === 'medical' || c === 'yoga' || c === 'medicine') {
-    return 'Health';
+  if (c === 'entertainment' || c === 'culture' || c === 'arts' || c === 'cinema' || c === 'lifestyle') {
+    return 'Entertainment';
   }
-  if (c === 'culture' || c === 'arts' || c === 'entertainment' || c === 'cinema' || c === 'lifestyle') {
-    return 'Culture';
-  }
-  if (c === 'world' || c === 'international' || c === 'global') return 'World';
   if (c === 'india' || c === 'national' || c === 'politics' || c === 'political') return 'India';
-  return 'News';
+  if (c === 'world' || c === 'international' || c === 'global' || c === 'news' || c === 'health' || c === 'healthcare') {
+    return 'World';
+  }
+  return 'World';
 }
 
 /**
@@ -144,17 +139,31 @@ export function resolveArticleImageUrl(
   const trimmed = rawUrl.trim();
   if (
     !trimmed ||
-    trimmed.includes('images.unsplash.com') ||
-    trimmed.includes('picsum.photos') ||
     trimmed.includes('placeholder.com') ||
     trimmed.includes('news.google.com')
   ) {
     return getFallbackImageForArticle(category, seed);
   }
   if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
-    return appendCacheBust(trimmed, cacheKey);
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return getFallbackImageForArticle(category, seed);
+      }
+      // Preserve explicit query strings (e.g., Unsplash sizing/CDN tokens) untouched
+      if (parsed.search) {
+        return parsed.toString();
+      }
+      return appendCacheBust(parsed.toString(), cacheKey);
+    } catch {
+      return getFallbackImageForArticle(category, seed);
+    }
   }
-  return trimmed;
+  // Allow bundled relative/Vite asset paths while blocking unsafe schemes (e.g. javascript:, data:)
+  if (trimmed.startsWith('/') || trimmed.startsWith('./') || trimmed.startsWith('../')) {
+    return trimmed;
+  }
+  return getFallbackImageForArticle(category, seed);
 }
 
 /**

@@ -88,19 +88,32 @@ export const NewsHeroSection: React.FC<NewsHeroSectionProps> = ({
               role="link"
               className="pt-5 border-t border-neutral-200 dark:border-neutral-800 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-700 rounded-sm"
             >
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-                <span className="text-red-700 dark:text-red-500">{secondaryLead.category}</span>
-                {secondaryLead.location ? ` · ${secondaryLead.location}` : ''}
+              <div className="grid grid-cols-12 gap-3 items-start">
+                <div className="col-span-7 min-w-0">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    <span className="text-red-700 dark:text-red-500">{secondaryLead.category}</span>
+                  </div>
+                  <h3 className="mt-1 font-editorial text-base font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-800 dark:group-hover:text-red-400 transition-colors headline-balance line-clamp-3">
+                    {secondaryLead.title}
+                  </h3>
+                  <div className="mt-1.5 text-[11px] font-mono-meta text-neutral-500 dark:text-neutral-400">
+                    {formatRelativeTime(secondaryLead.publishedTimestamp, secondaryLead.publishedAt)}
+                  </div>
+                </div>
+                <div className="col-span-5">
+                  <NewsImage
+                    src={secondaryLead.imageUrl}
+                    alt={secondaryLead.title}
+                    category={secondaryLead.category}
+                    seed={secondaryLead.id}
+                    aspectClassName="aspect-[16/10]"
+                    className="rounded-xs"
+                  />
+                </div>
               </div>
-              <h3 className="mt-1.5 font-editorial text-lg font-bold leading-snug text-neutral-900 dark:text-neutral-100 group-hover:text-red-800 dark:group-hover:text-red-400 transition-colors headline-balance">
-                {secondaryLead.title}
-              </h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 line-clamp-2">
+              <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400 line-clamp-2">
                 {secondaryLead.summary}
               </p>
-              <div className="mt-2 text-[11px] font-mono-meta text-neutral-500 dark:text-neutral-400">
-                {formatRelativeTime(secondaryLead.publishedTimestamp, secondaryLead.publishedAt)}
-              </div>
             </article>
           )}
         </div>

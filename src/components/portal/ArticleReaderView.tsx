@@ -82,18 +82,16 @@ export const ArticleReaderView: React.FC<ArticleReaderViewProps> = ({
   const handleCategoryClick = () => {
     const valid: PortalCategory[] = [
       'Home',
-      'News',
-      'Sport',
+      'India',
+      'World',
       'Business',
       'Technology',
-      'Health',
-      'Culture',
-      'World',
-      'India',
+      'Sports',
+      'Entertainment',
     ];
     const target = valid.includes(article.category as PortalCategory)
       ? (article.category as PortalCategory)
-      : 'News';
+      : 'World';
     onSelectCategory(target);
   };
 
