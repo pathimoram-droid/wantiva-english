@@ -61,6 +61,16 @@
   }
 }
 
+/* Collapse unfilled Google AdSense placeholders until ads are approved & served */
+ins.adsbygoogle[data-ad-status="unfilled"],
+.google-auto-placed:has(ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
 @media print {
   header,
   footer,
